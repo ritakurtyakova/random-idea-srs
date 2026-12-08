@@ -1,0 +1,595 @@
+{
+  "info": {
+    "_postman_id": "7d7a4e91-3f12-4f4e-9f4e-6b5e9d2a6106",
+    "name": "Random Idea SRS API",
+    "description": "Коллекция для лабораторной работы №6. Контракт Mock API для генератора случайных идей: генерация, жанры, избранное, история и настройки. Ответы-примеры используются Postman Mock Server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io",
+      "type": "string"
+    },
+    {
+      "key": "idea_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "favorite_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Genres",
+      "item": [
+        {
+          "name": "Get genres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/genres",
+            "description": "Получить доступные жанры генератора."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+                  "const data = pm.response.json();",
+                  "pm.test('Genres is a non-empty array', function () { pm.expect(data.genres).to.be.an('array').that.is.not.empty; });",
+                  "pm.test('Known genres are present', function () { pm.expect(data.genres.map(g => g.id)).to.include.members(['fantasy', 'drama', 'horror']); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - genres",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{base_url}}/genres"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"genres\": [\n    {\n      \"id\": \"fantasy\",\n      \"label\": \"Фэнтези\"\n    },\n    {\n      \"id\": \"drama\",\n      \"label\": \"Драма\"\n    },\n    {\n      \"id\": \"horror\",\n      \"label\": \"Хоррор\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ideas",
+      "item": [
+        {
+          "name": "Generate idea",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"plot\",\n  \"genre\": \"fantasy\",\n  \"race\": \"human\",\n  \"gender\": \"any\",\n  \"seed\": \"lab6-demo\",\n  \"absurdity\": 35\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/ideas/generate",
+            "description": "Сгенерировать сюжет, имя персонажа или локацию. Seed позволяет повторять сценарий тестирования."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+                  "const data = pm.response.json();",
+                  "pm.test('Generated idea has required fields', function () { pm.expect(data).to.have.property('id'); pm.expect(data).to.have.property('text').that.is.a('string').and.not.empty; pm.expect(data).to.have.property('type'); });",
+                  "pm.test('Returned settings match request', function () { pm.expect(data.settings.genre).to.eql('fantasy'); pm.expect(data.settings.contentType).to.eql('plot'); });",
+                  "pm.test('Response time is acceptable', function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+                  "pm.environment.set('idea_id', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - plot generated",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/ideas/generate",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"contentType\":\"plot\",\"genre\":\"fantasy\",\"race\":\"human\",\"gender\":\"any\",\"seed\":\"lab6-demo\",\"absurdity\":35}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"type\": \"Сюжет\",\n  \"text\": \"Жанр: Фэнтези.\\\\nМесто действия: затерянный храм.\\\\nГлавный герой: молодой архивариус.\\\\nКонфликт: последний дракон требует вернуть украденное имя.\\\\nПоворот: но самый важный свидетель — это сам рассказчик\",\n  \"settings\": {\n    \"contentType\": \"plot\",\n    \"genre\": \"fantasy\",\n    \"race\": \"human\",\n    \"gender\": \"any\",\n    \"seed\": \"lab6-demo\",\n    \"absurdity\": 35\n  },\n  \"created_at\": \"2026-12-08T10:00:00.000Z\"\n}"
+            },
+            {
+              "name": "Error - invalid settings",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/ideas/generate",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"contentType\":\"unknown\",\"genre\":\"fantasy\"}"
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Validation failed\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"details\": {\n    \"contentType\": \"Unsupported content type\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get generation history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ideas/history?limit=30"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('History is an array', function () { pm.expect(data.history).to.be.an('array'); });",
+                  "pm.test('History does not exceed requested limit', function () { pm.expect(data.history.length).to.be.at.most(30); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - history list",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/ideas/history?limit=30"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"history\": [\n    {\n      \"id\": 1,\n      \"text\": \"Жанр: Фэнтези. Место действия: затерянный храм.\",\n      \"type\": \"Сюжет\",\n      \"created_at\": \"2026-12-08T10:00:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Clear generation history",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ideas/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 or 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 200) { pm.test('History is empty', function () { pm.expect(pm.response.json().history).to.be.an('array').that.is.empty; }); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - history cleared",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/ideas/history"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"History cleared\",\n  \"history\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "Get favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/favorites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Favorites is an array', function () { pm.expect(pm.response.json().favorites).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - favorites list",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/favorites"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"favorites\": [\n    {\n      \"id\": 1,\n      \"text\": \"Имя персонажа: Элиара\",\n      \"type\": \"Имя персонажа\",\n      \"created_at\": \"2026-12-08T10:05:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add favorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Имя персонажа: Элиара\",\n  \"type\": \"Имя персонажа\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/favorites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Favorite has an identifier and text', function () { pm.expect(data).to.have.property('id'); pm.expect(data.text).to.be.a('string').and.not.empty; });",
+                  "pm.environment.set('favorite_id', String(data.id));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - favorite added",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/favorites",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"text\":\"Имя персонажа: Элиара\",\"type\":\"Имя персонажа\"}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"text\": \"Имя персонажа: Элиара\",\n  \"type\": \"Имя персонажа\",\n  \"created_at\": \"2026-12-08T10:05:00.000Z\"\n}"
+            },
+            {
+              "name": "Error - duplicate favorite",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/favorites",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"text\":\"Имя персонажа: Элиара\",\"type\":\"Имя персонажа\"}"
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Favorite already exists\",\n  \"code\": \"DUPLICATE_FAVORITE\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete favorite",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/favorites/{{favorite_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 or 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - favorite deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/favorites/1"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Favorite deleted\"\n}"
+            },
+            {
+              "name": "Error - favorite not found",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/favorites/999"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Favorite not found\",\n  \"code\": \"NOT_FOUND\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Settings contain supported values', function () { pm.expect(data.contentType).to.be.oneOf(['plot', 'character', 'location']); pm.expect(data.genre).to.be.oneOf(['fantasy', 'drama', 'horror']); pm.expect(data.absurdity).to.be.within(0, 100); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - current settings",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/settings"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"contentType\": \"plot\",\n  \"genre\": \"fantasy\",\n  \"race\": \"human\",\n  \"gender\": \"any\",\n  \"seed\": \"\",\n  \"absurdity\": 35\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"genre\": \"drama\",\n  \"contentType\": \"character\",\n  \"gender\": \"female\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/settings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Settings were updated', function () { pm.expect(data.genre).to.eql('drama'); pm.expect(data.contentType).to.eql('character'); pm.expect(data.gender).to.eql('female'); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Success - settings updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/settings",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"genre\":\"drama\",\"contentType\":\"character\",\"gender\":\"female\"}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"contentType\": \"character\",\n  \"genre\": \"drama\",\n  \"race\": \"human\",\n  \"gender\": \"female\",\n  \"seed\": \"\",\n  \"absurdity\": 35\n}"
+            },
+            {
+              "name": "Error - invalid genre",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/settings",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"genre\":\"western\"}"
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"Validation failed\",\n  \"code\": \"VALIDATION_ERROR\",\n  \"details\": {\n    \"genre\": \"Unsupported genre\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
