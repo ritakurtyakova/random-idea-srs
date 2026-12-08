@@ -4,9 +4,9 @@
 
 ## Mock Server URL
 
-`https://YOUR-MOCK-ID.mock.pstmn.io`
+`https://355293d1-786c-4c44-bc17-fb54a650d31a.mock.pstmn.io`
 
-> Замените адрес выше на URL Mock Server, который Postman выдал при создании сервера. Тот же адрес необходимо указать в переменной `base_url` окружения **Random Idea SRS - Local**.
+> Это действующий URL Mock Server проекта. Такой же адрес указан в переменной `base_url` окружения **Random Idea SRS - Local**.
 
 ## Endpoints
 
@@ -126,7 +126,7 @@ x-mock-response-name: Success - plot generated
 - `Random-Idea-SRS.postman_collection.json` — коллекция запросов, тестов и Examples.
 - `Random-Idea-SRS-Local.postman_environment.json` — окружение с переменными `base_url`, `idea_id` и `favorite_id`.
 
-В Postman выберите **Import** и импортируйте оба JSON-файла. Затем откройте окружение **Random Idea SRS - Local** и установите действительный URL Mock Server в переменную `base_url).
+В Postman выберите **Import** и импортируйте оба JSON-файла. Затем откройте окружение **Random Idea SRS - Local** и установите действительный URL Mock Server в переменную `base_url`.
 
 ## Создание Mock Server и запуск проверок
 
