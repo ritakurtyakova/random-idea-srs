@@ -1,6 +1,6 @@
 # Random Idea SRS API Documentation
 
-Документация API-контракта проекта **Random Idea SRS — генератор случайных идей** для лабораторной работы №6.
+Документация API-контракта проекта **Random Idea SRS — генератор случайных идей** 
 
 ## Mock Server URL
 
