@@ -1,50 +1,57 @@
-# Тестирование API в Postman
+# Random Idea SRS API Documentation
 
-Коллекция подготовлена для проекта **Random Idea SRS — Генератор случайных идей**. Исходное приложение сейчас работает в браузере и хранит избранное, историю и настройки в `localStorage`; отдельного REST backend в репозитории нет. Поэтому материалы описывают согласованный API-контракт и используют сохранённые в коллекции Examples для Postman Mock Server.
+Документация API-контракта проекта **Random Idea SRS — генератор случайных идей** для лабораторной работы №6.
 
-## Состав
+## Mock Server URL
 
-- `postman/Random-Idea-SRS.postman_collection.json` — коллекция Postman v2.1 с запросами, JavaScript-тестами и Examples (успешные и ошибочные ответы).
-- `postman/Random-Idea-SRS-Local.postman_environment.json` — окружение с переменными `base_url`, `idea_id`, `favorite_id`.
-- `docs/api/README.md` — описание API и инструкция по запуску Mock Server.
+`https://YOUR-MOCK-ID.mock.pstmn.io`
+
+> Замените адрес выше на URL Mock Server, который Postman выдал при создании сервера. Тот же адрес необходимо указать в переменной `base_url` окружения **Random Idea SRS - Local**.
 
 ## Endpoints
 
-| Метод | Путь | Назначение |
-|---|---|---|
-| GET | `/genres` | Список жанров |
-| POST | `/ideas/generate` | Генерация сюжета, персонажа или локации |
-| GET | `/ideas/history?limit=30` | История генераций |
-| DELETE | `/ideas/history` | Очистка истории |
-| GET | `/favorites` | Список избранного |
-| POST | `/favorites` | Добавление идеи в избранное |
-| DELETE | `/favorites/{id}` | Удаление из избранного |
-| GET | `/settings` | Получение настроек |
-| PATCH | `/settings` | Частичное обновление настроек |
+### Authentication
 
-## Запуск в Postman
+Авторизация для описанных запросов не требуется. Отдельный endpoint авторизации в данном API-контракте не предусмотрен.
 
-1. Импортируйте JSON коллекции и JSON окружения из каталога `postman/`.
-2. В Postman откройте коллекцию **Random Idea SRS API** → меню **…** → **Mock collection** / **Create mock server**.
-3. Создайте mock server на основе этой коллекции. Включите сохранение URL в переменную окружения, если Postman предложит такую опцию.
-4. В окружении **Random Idea SRS - Local** замените `base_url` на выданный URL Mock Server.
-5. Выберите это окружение и отправляйте запросы. Для автоматических проверок откройте вкладку **Scripts → Post-response** у запросов: тесты уже добавлены.
-6. Для запуска всей коллекции используйте **Run** в Collection Runner.
+### Genres
 
-Mock Server возвращает статические Examples; он подходит для проверки формата запросов/ответов и тестовых утверждений, но не реализует реальное сохранение данных между вызовами.
+- `GET /genres` — получить список доступных жанров.
 
-## Основные проверки
+### Ideas
 
-- HTTP-коды: 200, 201, 400, 404, 409.
-- JSON Content-Type и структура тела ответа.
-- Наличие обязательных полей, типы данных и допустимые значения.
-- Проверка ограничения размера истории.
-- Сохранение идентификаторов в переменные окружения.
-- Время ответа менее 1000 мс для генерации.
+- `POST /ideas/generate` — сгенерировать идею (сюжет, персонажа или локацию).
+- `GET /ideas/history?limit=30` — получить историю генераций с ограничением количества записей.
+- `DELETE /ideas/history` — очистить историю генераций.
 
-## Контракт генерации
+### Favorites
 
-Тело `POST /ideas/generate`:
+- `GET /favorites` — получить список избранных идей.
+- `POST /favorites` — добавить идею в избранное.
+- `DELETE /favorites/{{favorite_id}}` — удалить идею из избранного по идентификатору.
+
+### Settings
+
+- `GET /settings` — получить текущие настройки генератора.
+- `PATCH /settings` — частично обновить настройки генератора.
+
+## Examples
+
+Примеры ниже соответствуют сохранённым Examples в коллекции Postman. Для запросов с несколькими примерами ответа можно явно выбрать нужный пример с помощью заголовка `x-mock-response-name`.
+
+### Get Genres
+
+- **Name:** `Success - genres`
+- **URL:** `{{base_url}}/genres`
+
+### Generate Idea
+
+- **Name:** `Success - plot generated`
+- **URL:** `{{base_url}}/ideas/generate`
+- **Method:** `POST`
+- **Body:** `raw` → `JSON`
+
+Пример тела запроса:
 
 ```json
 {
@@ -57,8 +64,86 @@ Mock Server возвращает статические Examples; он подх�
 }
 ```
 
-Допустимые `contentType`: `plot`, `character`, `location`; жанры: `fantasy`, `drama`, `horror`; `absurdity` — число от 0 до 100.
+Чтобы получить успешный пример ответа, добавьте заголовок:
 
-## Важно
+```text
+x-mock-response-name: Success - plot generated
+```
 
-Mock URL является индивидуальным и не создаётся GitHub. Его необходимо получить в своём аккаунте Postman по инструкции выше и вставить в переменную `base_url`. Не добавляйте реальные пароли, токены или персональные данные в экспортируемые файлы.
+### Generate Idea — Error
+
+- **Name:** `Error - invalid settings`
+- **URL:** `{{base_url}}/ideas/generate`
+- **Expected status:** `400 Bad Request`
+
+Для этого сценария в коллекции сохранён запрос с некорректным значением `contentType`.
+
+### Get Generation History
+
+- **Name:** `Success - history list`
+- **URL:** `{{base_url}}/ideas/history?limit=30`
+
+### Clear Generation History
+
+- **Name:** `Success - history cleared`
+- **URL:** `{{base_url}}/ideas/history`
+
+### Get Favorites
+
+- **Name:** `Success - favorites list`
+- **URL:** `{{base_url}}/favorites`
+
+### Add Favorite
+
+- **Name:** `Success - favorite added`
+- **URL:** `{{base_url}}/favorites`
+
+Дополнительный сохранённый пример ошибки: `Error - duplicate favorite` (`409 Conflict`).
+
+### Delete Favorite
+
+- **Name:** `Success - favorite deleted`
+- **URL:** `{{base_url}}/favorites/{{favorite_id}}`
+
+Дополнительный сохранённый пример ошибки: `Error - favorite not found` (`404 Not Found`).
+
+### Get Settings
+
+- **Name:** `Success - current settings`
+- **URL:** `{{base_url}}/settings`
+
+### Update Settings
+
+- **Name:** `Success - settings updated`
+- **URL:** `{{base_url}}/settings`
+
+Дополнительный сохранённый пример ошибки: `Error - invalid genre` (`400 Bad Request`).
+
+## Импорт файлов Postman
+
+Экспортированные JSON-файлы находятся в этом каталоге:
+
+- `Random-Idea-SRS.postman_collection.json` — коллекция запросов, тестов и Examples.
+- `Random-Idea-SRS-Local.postman_environment.json` — окружение с переменными `base_url`, `idea_id` и `favorite_id`.
+
+В Postman выберите **Import** и импортируйте оба JSON-файла. Затем откройте окружение **Random Idea SRS - Local** и установите действительный URL Mock Server в переменную `base_url).
+
+## Создание Mock Server и запуск проверок
+
+1. Импортируйте коллекцию и окружение из JSON-файлов этого каталога.
+2. В Postman откройте коллекцию **Random Idea SRS API** и выберите создание Mock Server.
+3. Скопируйте выданный Postman URL и укажите его в переменной окружения `base_url`.
+4. Выберите окружение **Random Idea SRS - Local**.
+5. Откройте запрос и нажмите **Send**. Для POST-запросов с JSON-телом проверьте, что выбрано **Body → raw → JSON**.
+6. Результаты автоматических проверок смотрите во вкладке **Test Results**. Для запуска набора запросов используйте **Run** (Collection Runner).
+
+Если запрос имеет несколько Examples, Mock Server может вернуть не тот пример, который нужен для конкретного теста. Для выбора успешного примера добавьте request header `x-mock-response-name` со значением, равным точному имени Example, например `Success - plot generated`.
+
+## Проверки в коллекции
+
+Скрипты Postman проверяют HTTP-статусы, JSON-формат ответов, наличие обязательных полей, допустимые значения настроек, структуру истории и избранного, а также время ответа. Для успешного сценария `POST /ideas/generate` ожидается статус `201 Created` и прохождение пяти проверок.
+
+## Ограничения Mock Server
+
+Исходное приложение Random Idea SRS работает в браузере и хранит пользовательские данные в `localStorage`; отдельный REST backend в проекте не реализован. Postman Mock Server возвращает заранее сохранённые статические Examples. Он позволяет демонстрировать API-контракт и проверять запросы, ответы и тестовые утверждения, но не выполняет настоящую генерацию идей и не сохраняет изменения между запросами как реальный backend.
+
